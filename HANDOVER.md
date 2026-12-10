@@ -1,6 +1,6 @@
 # HANDOVER: Genetic Ayur backend
 
-Last updated: 2026-11-23, Phase 5: LIVE at https://geneticayur.com (API at https://api.geneticayur.com). Next: backups, client open questions, then improvements.
+Last updated: 2026-12-10, post-launch update 1 (Facebook link in the footer, client's real ingredient photos). LIVE at https://geneticayur.com (API at https://api.geneticayur.com). Next: backups, client open questions, then improvements.
 
 ## Context
 
@@ -187,6 +187,48 @@ Still to do after launch:
   VPS for `git pull`.
 - Storefront `npm audit`: 7 moderate, all in dev/build tooling (eslint chain);
   nothing in the runtime. Review on the next dependency update.
+
+### Post-launch update 1 (2026-12-10)
+
+- Footer shows the Facebook page link from Dashboard > Settings (`site.facebook`).
+  The field was already saved and sent by `/api/storefront`; nothing rendered it.
+  Shown only when it starts with `https://`, opens in a new tab.
+- Ingredients: the client's own photos and list (10 items) replace the Unsplash
+  placeholders. Files are in the storefront's `public/images/ingredients/`
+  with ASCII names (`kasturi.jpg`, `ashwagandha.jpg`, ...). The client sent them
+  with Bangla file names; those fail `isSafeImageUrl` (`[\w\-./%]`, ASCII only)
+  and are fragile in URLs, so keep new site images ASCII.
+  Featured (large photos): কস্তুরী, অশ্বগন্ধা, শিলাজিৎ, জাফরান. Listed below
+  them: আমলকি, হরতকি, যষ্টিমধু, যজ্ঞডুমুর, গোলমরিচ, কালোজিরা. আলকুশি,
+  সফেদ মুসলি and ব্রাহ্মী were demo items not in the client's list, removed.
+  The new ingredients' one-line texts and scientific names were written by
+  us: have the client confirm them.
+- Some client photos are small (গোলমরিচ 386 px, যষ্টিমধু 392 px wide). Fine in
+  the round thumbnails; the four featured ones are 540 to 1200 px. Ask for
+  larger originals if a featured tile looks soft.
+- New script `npm run seed:section -- <section...> [--dry-run]`
+  (`scripts/syncSection.js`): copies sections from `seed/defaults.js` into the
+  live landing page through the same cleaning as a dashboard save, keeps the
+  live on/off switch, leaves other sections alone, then expires the storefront
+  cache. Use it instead of `seed:force` (which wipes all dashboard edits) when
+  content ships in code. Both `seed/defaults.js` and the storefront's
+  `lib/defaults.js` carry the new ingredient list.
+- Stock count on the storefront: deliberately NOT shown (see
+  `services/publicShape.js`; raw counts help competitors and resellers, and a
+  big number reads as "slow seller"). The page only knows in stock / out of
+  stock per pack. If the client wants urgency, the option is a "সীমিত স্টক"
+  badge from a boolean the API sends below a threshold, never the number.
+
+Release for this update (order matters: the photos must be on the site before
+the database points at them):
+
+```bash
+su - deploy
+cd /var/www/geneticayur/back && git pull && npm ci --omit=dev && pm2 reload ga-api
+cd /var/www/geneticayur/front && git pull && npm ci && NODE_OPTIONS=--max-old-space-size=2048 npm run build && pm2 reload ga-web
+cd /var/www/geneticayur/back && npm run seed:section -- ingredients --dry-run
+npm run seed:section -- ingredients
+```
 
 ## Production (live)
 

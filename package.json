@@ -14,7 +14,8 @@
         "test": "node --test \"tests/*.test.js\"",
         "seed": "node scripts/seed.js",
         "seed:force": "node scripts/seed.js --force",
-        "admin:create": "node scripts/createAdmin.js"
+        "admin:create": "node scripts/createAdmin.js",
+        "seed:section": "node scripts/syncSection.js"
     },
     "dependencies": {
         "bcryptjs": "^3.0.3",
